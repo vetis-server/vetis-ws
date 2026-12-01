@@ -1,3 +1,5 @@
+use std::fmt::Debug;
+
 use crate::{SubProtocol, WebSocket, WebSocketClient, WebSocketClientFactory};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use cel::Context;
@@ -81,16 +83,14 @@ where
     /// * `Result<HandlerHook, VetisError>` - The handler path or error
     pub fn build(self) -> Result<HookConfig<P, F>, VetisError> {
         Ok(HookConfig {
-            matcher: self
-                .matcher
-                .map_or(None, |val| Some(val)),
+            matcher: self.matcher,
             factory: Some(self.factory),
             sub_proto: Some(self.sub_proto),
         })
     }
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Debug)]
 /// Hook config
 pub struct HookConfig<P, F> {
     matcher: Option<Box<dyn MatcherConfig>>,
@@ -125,21 +125,22 @@ impl<P, F> Default for HookConfig<P, F> {
 #[typetag::serialize]
 impl<P, F> vetis::hook::HookConfig for HookConfig<P, F>
 where
-    P: SubProtocol + Default + Clone + Send + Sync + 'static,
-    F: WebSocketClientFactory + Default + Clone + 'static,
+    P: SubProtocol + Default + Clone + Send + Sync + Debug + 'static,
+    F: WebSocketClientFactory + Default + Clone + Debug + 'static,
     F::WebSocketClient:
         WebSocketClient<WebSocket = WebSocket<TokioIo<Upgraded>, P>> + Send + 'static,
 {
-    fn matcher(&self) -> Option<&Box<dyn MatcherConfig>> {
+    fn matcher(&self) -> Option<&dyn MatcherConfig> {
         self.matcher
             .as_ref()
+            .map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn vetis::hook::HookConfig> {
         Box::new(self.clone())
     }
 
-    fn boxed_hook<'a>(&'a self) -> Box<dyn VetisHook> {
+    fn boxed_hook(&self) -> Box<dyn VetisHook> {
         Box::new(WebSocketHook::new(self.clone()))
     }
 
@@ -159,7 +160,7 @@ where
     ///
     /// * `HookConfigBuilder` - The builder
     pub fn builder() -> HookConfigBuilder<P, F> {
-        HookConfigBuilder { matcher: None, factory: F::default(), sub_proto: P::default().into() }
+        HookConfigBuilder { matcher: None, factory: F::default(), sub_proto: P::default() }
     }
 
     /// Allow set factory function
@@ -176,6 +177,20 @@ where
             .as_ref()
     }
 
+    /// Allow mutable set factory function
+    ///
+    /// # Arguments
+    ///
+    /// * `factory` - The factory function
+    ///
+    /// # Returns
+    ///
+    /// * `Self` - The builder
+    pub fn factory_mut(&mut self) -> Option<&mut F> {
+        self.factory
+            .as_mut()
+    }
+
     /// Allow set sub proto
     ///
     /// # Arguments
@@ -188,6 +203,20 @@ where
     pub fn sub_proto(&self) -> Option<&P> {
         self.sub_proto
             .as_ref()
+    }
+
+    /// Allow mutable set sub proto
+    ///
+    /// # Arguments
+    ///
+    /// * `proto` - The subproto provider
+    ///
+    /// # Returns
+    ///
+    /// * `Self` - The builder
+    pub fn sub_proto_mut(&mut self) -> Option<&mut P> {
+        self.sub_proto
+            .as_mut()
     }
 }
 
@@ -218,13 +247,13 @@ where
     F::WebSocketClient:
         WebSocketClient<WebSocket = WebSocket<TokioIo<Upgraded>, P>> + Send + 'static,
 {
-    fn setup<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
+    fn init<'a>(&'a mut self) -> VetisFutureResult<'a, ()> {
         Box::pin(async move {
-            let matcher = if let Some(matcher_config) = &self.config.matcher {
-                Some(matcher_config.boxed_matcher())
-            } else {
-                None
-            };
+            let matcher = self
+                .config
+                .matcher
+                .as_ref()
+                .map(|matcher_config| matcher_config.boxed_matcher());
             self.matcher = matcher;
             Ok(())
         })
@@ -304,7 +333,7 @@ where
                             .await
                     }
                     Err(e) => {
-                        Err(VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string()))))
+                        Err(VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string()))))
                     }
                 }
             });
@@ -313,13 +342,13 @@ where
                 STANDARD.encode(format!("{}258EAFA5-E914-47DA-95CA-C5AB0DC85B11", websocket_key));
 
             let upgrade_websockets = HeaderValue::from_str(UPGRADE_WEBSOCKETS).map_err(|e| {
-                VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
             })?;
             let connection_upgrade = HeaderValue::from_str(CONNECTION_UPGRADE).map_err(|e| {
-                VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
             })?;
             let websocket_accept = HeaderValue::from_str(&accept_key).map_err(|e| {
-                VetisError::Host(HostError::Runtime(RuntimeError::new(&e.to_string())))
+                VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
             })?;
 
             request = Request::from_parts(request_parts, hyper_body_utils::HttpBody::empty());
