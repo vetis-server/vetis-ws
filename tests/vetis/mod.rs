@@ -17,7 +17,7 @@ mod tokio {
     use vetis_tokio::Vetis;
     use vetis_ws::{
         WebSocketClient,
-        proto::websocket::WebSocketExt as _,
+        proto::websocket::{Message, WebSocketExt as _},
         tokio::{HookConfig as WebSocketHookConfig, io::websocket::WebSocketProto},
     };
 
@@ -33,31 +33,22 @@ mod tokio {
     impl WebSocketClient for ChatClient {
         type WebSocket = vetis_ws::WebSocket<TokioIo<Upgraded>, WebSocketProto>;
 
-        fn run(
-            &self,
-            mut socket: Self::WebSocket,
-        ) -> impl std::future::Future<Output = vetis::VetisResult<()>> + Send {
-            async move {
-                loop {
-                    if let Ok(Some(message)) =
-                        vetis_ws::proto::websocket::WebSocketRead::read_message(&mut socket).await
-                    {
-                        match message {
-                            vetis_ws::proto::websocket::Message::Text(text) => {
-                                println!("Server received: {}", text);
-                                socket
-                                    .send_text(&text)
-                                    .await?;
-                            }
-                            _ => {}
-                        }
-                    }
+        async fn run(&self, mut socket: Self::WebSocket) -> vetis::VetisResult<()> {
+            loop {
+                if let Ok(Some(message)) =
+                    vetis_ws::proto::websocket::WebSocketRead::read_message(&mut socket).await
+                    && let Message::Text(text) = message
+                {
+                    println!("Server received: {}", text);
+                    socket
+                        .send_text(&text)
+                        .await?;
                 }
             }
         }
     }
 
-    #[derive(Clone)]
+    #[derive(Clone, Debug)]
     struct ChatClientFactory;
 
     impl Default for ChatClientFactory {
@@ -95,8 +86,8 @@ mod tokio {
                             .add_path("/chat*")
                             .build()?,
                     )
-                    .sub_proto(WebSocketProto::default())
-                    .factory(ChatClientFactory::default())
+                    .sub_proto(WebSocketProto)
+                    .factory(ChatClientFactory)
                     .build()?,
             )
             .build()?;
@@ -110,13 +101,13 @@ mod tokio {
             .await?;
 
         let cert = tokio::fs::read(CA_CERT).await?;
-        let mut client = deboa_tokio::Client::builder()
+        let client = deboa_tokio::Client::builder()
             .certificate(DeboaCertificate::from_slice(&cert, ContentEncoding::DER))
             .build();
 
         let request = DeboaRequestBuilder::websocket("wss://localhost:9100/chat")?;
         let response = request
-            .send_with(&mut client)
+            .send_with(&client)
             .await
             .unwrap();
         let mut ws = response

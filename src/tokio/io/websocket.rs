@@ -13,7 +13,7 @@ use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _, Re
 use vetis::{VetisResult, errors::VetisError};
 use ws_framer::{WsFrame, WsRxFramer, WsTxFramer};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 /// WebSocket sub protocol
 pub struct WebSocketProto;
 
@@ -36,7 +36,7 @@ unsafe impl Send for WebSocket<TokioIo<Upgraded>, WebSocketProto> {}
 
 impl From<TokioIo<Upgraded>> for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
     fn from(value: TokioIo<Upgraded>) -> Self {
-        Self { inner: value, proto: WebSocketProto::default().into() }
+        Self { inner: value, proto: WebSocketProto }
     }
 }
 
