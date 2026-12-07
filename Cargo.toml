@@ -37,7 +37,7 @@ ws-framer = "0.4.0"
 [dev-dependencies]
 caramelo = "0.1.5"
 deboa = { version = "0.1.5-beta.7" }
-deboa-tokio = { version = "0.1.4-beta.8", default-features = false, features = [
+deboa-tokio = { version = "0.2.0", default-features = false, features = [
     "http2",
     "rust-tls",
     "default-rustls-provider",
