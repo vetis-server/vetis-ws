@@ -33,7 +33,7 @@ hyper-util = { version = "0.1.21", default-features = false, features = [
     "http1",
     "tokio",
 ] }
-pin-project-lite = "0.2.17"
+pin-project-lite = "0.2.19"
 serde = "1.0.228"
 tokio = { version = "1.53.1", optional = true }
 typetag = "0.2.22"
@@ -41,15 +41,15 @@ vetis = { path = "../vetis/vetis" }
 ws-framer = "0.4.0"
 
 [dev-dependencies]
-caramelo = "0.1.5"
-deboa = { version = "0.1.5" }
-deboa-tokio = { version = "0.1.4", default-features = false, features = [
+caramelo = "0.1.6"
+deboa = { version = "0.1.8" }
+deboa-tokio = { version = "0.2.0", default-features = false, features = [
     "http2",
     "rust-tls",
     "default-rustls-provider",
     "default-rustls-verifier",
 ] }
-deboa-ws = { version = "0.1.0" }
+deboa-ws = { version = "0.2.0" }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
 vetis-matchers = { path = "../vetis-matchers" }
