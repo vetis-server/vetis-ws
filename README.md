@@ -20,14 +20,7 @@ Add this to your `Cargo.toml`:
 vetis-ws = "0.1.0"
 ```
 
-## Configuration
-
-Below you can find instruction on how to configure many logging options availble
-on vetis.
-
-### stdout
-
-#### Using API
+## Using API
 
 ```rust,ignore
 WebSocketHook::builder()
@@ -41,14 +34,15 @@ WebSocketHook::builder()
   .build()?;
 ```
 
-#### vetis.yaml
+## vetis.yaml
 
 There's no plans to provide this kind of configuration method.
 
-#### Configuration Options
+### Configuration Options
 
 - **matcher**: If set, this hook will be only called if request meet the criteria defined by him, otherwise, all requests will call this hook (optional)
-- **log_level**: Log level: TRACE, WARN, DEBUG, INFO, ERROR and FATAL
+- **subproto**: Specify which subproto to use, defaults to websocket default subprotocol
+- **factory**: Allow provide websocket client factory type which implements WebsocketClientFactory trait
 
 ### Runtime Features
 
