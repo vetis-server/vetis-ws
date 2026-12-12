@@ -11,13 +11,14 @@ mod tokio {
     use http::Version;
     use hyper::upgrade::Upgraded;
     use hyper_util::rt::TokioIo;
-    use std::net::{IpAddr, Ipv4Addr};
+    use std::net::Ipv4Addr;
     use vetis::{VetisServer, VetisTestResult, host::HostConfig, security::TlsConfig};
-    use vetis_tokio::{Vetis, host::Host};
+    use vetis_matchers::request::PathMatcherConfig;
+    use vetis_tokio::Vetis;
     use vetis_ws::{
         WebSocketClient,
-        proto::websocket::WebSocketExt as _,
-        tokio::{WebSocketPath, io::websocket::WebSocketProto},
+        proto::websocket::{Message, WebSocketExt as _},
+        tokio::{HookConfig as WebSocketHookConfig, io::websocket::WebSocketProto},
     };
 
     #[derive(Clone, Copy, Default)]
@@ -32,30 +33,22 @@ mod tokio {
     impl WebSocketClient for ChatClient {
         type WebSocket = vetis_ws::WebSocket<TokioIo<Upgraded>, WebSocketProto>;
 
-        fn run(
-            &self,
-            mut socket: Self::WebSocket,
-        ) -> impl std::future::Future<Output = vetis::VetisResult<()>> + Send {
-            async move {
-                loop {
-                    if let Ok(Some(message)) =
-                        vetis_ws::proto::websocket::WebSocketRead::read_message(&mut socket).await
-                    {
-                        match message {
-                            vetis_ws::proto::websocket::Message::Text(text) => {
-                                println!("Server received: {}", text);
-                                socket
-                                    .send_text(&text)
-                                    .await?;
-                            }
-                            _ => {}
-                        }
-                    }
+        async fn run(&self, mut socket: Self::WebSocket) -> vetis::VetisResult<()> {
+            loop {
+                if let Ok(Some(message)) =
+                    vetis_ws::proto::websocket::WebSocketRead::read_message(&mut socket).await
+                    && let Message::Text(text) = message
+                {
+                    println!("Server received: {}", text);
+                    socket
+                        .send_text(&text)
+                        .await?;
                 }
             }
         }
     }
 
+    #[derive(Clone, Debug)]
     struct ChatClientFactory;
 
     impl Default for ChatClientFactory {
@@ -74,7 +67,7 @@ mod tokio {
 
     #[tokio::test]
     async fn test_index() -> VetisTestResult<()> {
-        let security_config = TlsConfig::builder()
+        let tls_config = TlsConfig::builder()
             .ca_file(CA_CERT)
             .cert_file(SERVER_CERT)
             .key_file(SERVER_KEY)
@@ -82,25 +75,25 @@ mod tokio {
 
         let host_config = HostConfig::builder()
             .hostname("localhost")
-            .protos(&[Version::HTTP_11])
             .root_directory(".")
-            .tls(security_config)
-            .bind_addresses(&[(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 9100)])
+            .tls(tls_config)
+            .add_proto(Version::HTTP_11)
+            .add_bind_address(Ipv4Addr::UNSPECIFIED, 9100)
+            .add_hook(
+                WebSocketHookConfig::builder()
+                    .matcher(
+                        PathMatcherConfig::builder()
+                            .add_path("/chat*")
+                            .build()?,
+                    )
+                    .sub_proto(WebSocketProto)
+                    .factory(ChatClientFactory)
+                    .build()?,
+            )
             .build()?;
 
-        let mut virtual_host = Host::new(host_config).await?;
-
-        virtual_host.add_path(
-            WebSocketPath::builder()
-                .uri("/chat")
-                .sub_proto(WebSocketProto::default())
-                .factory(ChatClientFactory::default())
-                .build()?,
-        );
-
         let mut server = Vetis::builder()
-            .add_host(virtual_host)
-            .await?
+            .add_host(host_config)
             .build();
 
         server
@@ -108,13 +101,13 @@ mod tokio {
             .await?;
 
         let cert = tokio::fs::read(CA_CERT).await?;
-        let mut client = deboa_tokio::Client::builder()
+        let client = deboa_tokio::Client::builder()
             .certificate(DeboaCertificate::from_slice(&cert, ContentEncoding::DER))
             .build();
 
         let request = DeboaRequestBuilder::websocket("wss://localhost:9100/chat")?;
         let response = request
-            .send_with(&mut client)
+            .send_with(&client)
             .await
             .unwrap();
         let mut ws = response
