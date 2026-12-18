@@ -44,7 +44,7 @@ There's no plans to provide this kind of configuration method.
 - **subproto**: Specify which subproto to use, defaults to websocket default subprotocol
 - **factory**: Allow provide websocket client factory type which implements WebsocketClientFactory trait
 
-### Runtime Features
+### Feature Flags
 
 Choose the appropriate runtime feature for your project:
 
