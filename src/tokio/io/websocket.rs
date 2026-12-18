@@ -36,7 +36,10 @@ unsafe impl Send for WebSocket<TokioIo<Upgraded>, WebSocketProto> {}
 
 impl From<TokioIo<Upgraded>> for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
     fn from(value: TokioIo<Upgraded>) -> Self {
-        Self { inner: value, proto: WebSocketProto }
+        Self {
+            inner: value,
+            proto: WebSocketProto,
+        }
     }
 }
 
@@ -45,10 +48,7 @@ impl WebSocketRead for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
         let mut rx_buf = vec![0; 10240];
         let mut rx_framer = WsRxFramer::new(&mut rx_buf);
 
-        let bytes_read = self
-            .inner
-            .read(rx_framer.read_buf())
-            .await;
+        let bytes_read = self.inner.read(rx_framer.read_buf()).await;
         if bytes_read.is_err() {
             return Err(VetisError::Io("Failed to read message".into()));
         }
@@ -80,26 +80,21 @@ impl WebSocketWrite for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
 
         let result = match message {
             Message::Text(data) if let Some(bytes) = tx_framer.frame(WsFrame::Text(&data)) => {
-                self.write_all(bytes)
-                    .await
+                self.write_all(bytes).await
             }
             Message::Binary(data) if let Some(bytes) = tx_framer.frame(WsFrame::Binary(&data)) => {
-                self.write_all(bytes)
-                    .await
+                self.write_all(bytes).await
             }
             Message::Close(code, reason)
                 if let Some(bytes) = tx_framer.frame(WsFrame::Close(code, &reason)) =>
             {
-                self.write_all(bytes)
-                    .await
+                self.write_all(bytes).await
             }
             Message::Ping(data) if let Some(bytes) = tx_framer.frame(WsFrame::Ping(&data)) => {
-                self.write_all(bytes)
-                    .await
+                self.write_all(bytes).await
             }
             Message::Pong(data) if let Some(bytes) = tx_framer.frame(WsFrame::Pong(&data)) => {
-                self.write_all(bytes)
-                    .await
+                self.write_all(bytes).await
             }
             _ => Ok(()),
         };
@@ -114,87 +109,44 @@ impl WebSocketWrite for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
 
 impl WebSocketExt for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
     /// Sends a close frame to the WebSocket.
-    ///
-    /// # Arguments
-    ///
-    /// * `code` - The close code.
-    /// * `reason` - The close reason.
-    ///
-    /// # Returns
-    ///
-    /// A Result indicating success or a DeboaExtrasError.
     async fn send_close(&mut self, code: u16, reason: &str) -> VetisResult<()> {
         self.write_message(Message::Close(code, reason.to_string()))
             .await
     }
 
     /// Sends a text frame to the WebSocket.
-    ///
-    /// # Arguments
-    ///
-    /// * `message` - The text message to send.
-    ///
-    /// # Returns
-    ///
-    /// A Result indicating success or a DeboaExtrasError.
     async fn send_text(&mut self, message: &str) -> VetisResult<()> {
-        self.write_message(Message::Text(message.to_string()))
-            .await
+        self.write_message(Message::Text(message.to_string())).await
     }
 
     /// Sends a binary frame to the WebSocket.
-    ///
-    /// # Arguments
-    ///
-    /// * `message` - The binary message to send.
-    ///
-    /// # Returns
-    ///
-    /// A Result indicating success or a DeboaError.
     ///
     /// # Panics
     ///
     /// This function may panic if the WebSocket frame processing fails.
     ///
     async fn send_binary(&mut self, message: &[u8]) -> VetisResult<()> {
-        self.write_message(Message::Binary(message.to_vec()))
-            .await
+        self.write_message(Message::Binary(message.to_vec())).await
     }
 
     /// Sends a ping frame to the WebSocket.
-    ///
-    /// # Arguments
-    ///
-    /// * `message` - The ping message to send.
-    ///
-    /// # Returns
-    ///
-    /// A Result indicating success or a DeboaError.
     ///
     /// # Panics
     ///
     /// This function may panic if the WebSocket frame processing fails.
     ///
     async fn send_ping(&mut self, message: &[u8]) -> VetisResult<()> {
-        self.write_message(Message::Ping(message.to_vec()))
-            .await
+        self.write_message(Message::Ping(message.to_vec())).await
     }
 
     /// Sends a pong frame to the WebSocket.
-    ///
-    /// # Arguments
-    ///
-    /// * `message` - The pong message to send.
-    ///
-    /// # Returns
     ///
     /// # Panics
     ///
     /// This function may panic if the WebSocket frame processing fails.
     ///
     async fn send_pong(&mut self, message: &[u8]) -> VetisResult<()> {
-        self.write_message(Message::Pong(message.to_vec()))
-            .await
+        self.write_message(Message::Pong(message.to_vec())).await
     }
 }
 
@@ -204,9 +156,7 @@ impl AsyncRead for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
         cx: &mut Context<'_>,
         buf: &mut ReadBuf<'_>,
     ) -> Poll<io::Result<()>> {
-        self.project()
-            .inner
-            .poll_read(cx, buf)
+        self.project().inner.poll_read(cx, buf)
     }
 }
 
@@ -216,21 +166,15 @@ impl AsyncWrite for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
         cx: &mut Context<'_>,
         buf: &[u8],
     ) -> Poll<io::Result<usize>> {
-        self.project()
-            .inner
-            .poll_write(cx, buf)
+        self.project().inner.poll_write(cx, buf)
     }
 
     fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
-        self.project()
-            .inner
-            .poll_flush(cx)
+        self.project().inner.poll_flush(cx)
     }
 
     fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
-        self.project()
-            .inner
-            .poll_shutdown(cx)
+        self.project().inner.poll_shutdown(cx)
     }
 
     fn poll_write_vectored(
@@ -242,13 +186,10 @@ impl AsyncWrite for WebSocket<TokioIo<Upgraded>, WebSocketProto> {
             .iter()
             .find(|b| !b.is_empty())
             .map_or(&[][..], |b| &**b);
-        self.project()
-            .inner
-            .poll_write(cx, buf)
+        self.project().inner.poll_write(cx, buf)
     }
 
     fn is_write_vectored(&self) -> bool {
-        self.inner
-            .is_write_vectored()
+        self.inner.is_write_vectored()
     }
 }
