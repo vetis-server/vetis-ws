@@ -40,9 +40,7 @@ mod tokio {
                     && let Message::Text(text) = message
                 {
                     println!("Server received: {}", text);
-                    socket
-                        .send_text(&text)
-                        .await?;
+                    socket.send_text(&text).await?;
                 }
             }
         }
@@ -81,24 +79,16 @@ mod tokio {
             .add_bind_address(Ipv4Addr::UNSPECIFIED, 9100)
             .add_hook(
                 WebSocketHookConfig::builder()
-                    .matcher(
-                        PathMatcherConfig::builder()
-                            .add_path("/chat*")
-                            .build()?,
-                    )
+                    .matcher(PathMatcherConfig::builder().add_path("/chat*").build()?)
                     .sub_proto(WebSocketProto)
                     .factory(ChatClientFactory)
                     .build()?,
             )
             .build()?;
 
-        let mut server = Vetis::builder()
-            .add_host(host_config)
-            .build();
+        let mut server = Vetis::builder().add_host(host_config).build();
 
-        server
-            .start()
-            .await?;
+        server.start().await?;
 
         let cert = tokio::fs::read(CA_CERT).await?;
         let client = deboa_tokio::Client::builder()
@@ -106,28 +96,15 @@ mod tokio {
             .build();
 
         let request = DeboaRequestBuilder::websocket("wss://localhost:9100/chat")?;
-        let response = request
-            .send_with(&client)
-            .await
-            .unwrap();
-        let mut ws = response
-            .into_websocket()
-            .await
-            .unwrap();
-        ws.send_text("Hello, WebSocket!")
-            .await
-            .unwrap();
-        if let Ok(Some(deboa_ws::Message::Text(message))) = ws
-            .read_message()
-            .await
-        {
+        let response = request.send_with(&client).await.unwrap();
+        let mut ws = response.into_websocket().await.unwrap();
+        ws.send_text("Hello, WebSocket!").await.unwrap();
+        if let Ok(Some(deboa_ws::Message::Text(message))) = ws.read_message().await {
             println!("Client received: {}", message);
             expect(message).to_be(eq("Hello, WebSocket!"));
         }
 
-        server
-            .stop()
-            .await?;
+        server.stop().await?;
 
         Ok(())
     }

@@ -224,9 +224,9 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "caramelo"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec9ced02f7e7516347d4e328d0cddcf4a45af803c280bb3c2db6e19b20e86d42"
+checksum = "77ae37df344b8aac0e5125ba5b6926b45ec4bcf6467e64b6ebdcfd13f56af692"
 dependencies = [
  "bytes",
  "http",
@@ -400,9 +400,9 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "deboa"
-version = "0.1.8"
+version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ae39b574d67f2606d8ba1f23fac45ffb2e241ed2fa42aeea76fae06c4ed9bc3"
+checksum = "80a9e45c752ae43b31d26c4a9da1aeb6ff72eac11975eeef30a6ea154cb42f7b"
 dependencies = [
  "async-lock",
  "base64 0.23.1",
@@ -424,9 +424,9 @@ dependencies = [
 
 [[package]]
 name = "deboa-multipart"
-version = "0.1.1"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54d38eec7ae61b160d23ff2e6b5745fa1fb289339cafea6f9172400b0d9699bb"
+checksum = "b85903e6efcc479fdcf7db5b5184e024ced631b24de357159d9c53e63fe4f9bd"
 dependencies = [
  "async-lock",
  "async-stream",
@@ -439,9 +439,9 @@ dependencies = [
 
 [[package]]
 name = "deboa-tls"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a5e64da7438342bb023b202968c09a1ff980ef954c7976c008f6e870f4f7d37"
+checksum = "3569ceacc126127f57d9f36468fa3fd1000755d9e6de332562921b9572cda845"
 dependencies = [
  "deboa",
  "futures-io",
@@ -452,9 +452,9 @@ dependencies = [
 
 [[package]]
 name = "deboa-tokio"
-version = "0.2.0"
+version = "0.2.1-beta.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54416bda22f4d64eb9d538864e2685b21acaed84e2ed9c923f00fd56deeec4ea"
+checksum = "f5659b2db950b3237d2de22266f549d570e3f59b89278c7349d70eb078e30e74"
 dependencies = [
  "deboa",
  "deboa-multipart",
@@ -478,9 +478,9 @@ dependencies = [
 
 [[package]]
 name = "deboa-ws"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a45e386e85eedb7503ab335aefc4197cc8062dd14807ddfa38f5868a542fe13"
+checksum = "496289146d840d4ec59893324de4f941cb08246271d518af20d14426b611c58a"
 dependencies = [
  "async-lock",
  "base64 0.23.1",
@@ -857,9 +857,9 @@ dependencies = [
 
 [[package]]
 name = "hyper-body-utils"
-version = "0.1.21"
+version = "0.1.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "74715836d50d403a3a0d9c9bfe44b6ef84e1c572fad1c9a8c23fb6db47d84173"
+checksum = "8468a74cc71198989f82e49e2229983a72e48b7fafcbad622b56d9fcd669c016"
 dependencies = [
  "async-fn-stream",
  "bytes",
@@ -1682,9 +1682,9 @@ checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
 
 [[package]]
 name = "rustls"
-version = "0.23.48"
+version = "0.23.49"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86c8de8f13bac4bb046743409c751e2343621c0293a805c143ede57c5c95c3f8"
+checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
  "aws-lc-rs",
  "hashbrown 0.15.5",
@@ -1833,9 +1833,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -2115,9 +2115,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.54.1"
+version = "1.54.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
+checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
 dependencies = [
  "bytes",
  "libc",
@@ -2203,9 +2203,9 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "tracing"
-version = "0.1.44"
+version = "0.1.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
 dependencies = [
  "pin-project-lite",
  "tracing-attributes",
@@ -2214,13 +2214,13 @@ dependencies = [
 
 [[package]]
 name = "tracing-attributes"
-version = "0.1.31"
+version = "0.1.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da"
+checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2351,6 +2351,8 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 [[package]]
 name = "vetis"
 version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5ac865aa51c82ccf8be8e2688b87b410705c318e6bfc2e478afb5691818dfa22"
 dependencies = [
  "cel",
  "compact_str",
@@ -2369,6 +2371,23 @@ dependencies = [
 [[package]]
 name = "vetis-matchers"
 version = "0.1.0"
+dependencies = [
+ "cel",
+ "compact_str",
+ "http",
+ "moka",
+ "regex",
+ "serde",
+ "simplematch",
+ "typetag",
+ "vetis",
+]
+
+[[package]]
+name = "vetis-matchers"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "50d08ff260b3c16b7bea7c1b1ad3067b7a7c822ae3e44d873942ecfc342b1a6f"
 dependencies = [
  "cel",
  "compact_str",
@@ -2406,7 +2425,7 @@ dependencies = [
  "typetag",
  "urlencoding",
  "vetis",
- "vetis-matchers",
+ "vetis-matchers 0.1.0 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
@@ -2429,7 +2448,7 @@ dependencies = [
  "tokio",
  "typetag",
  "vetis",
- "vetis-matchers",
+ "vetis-matchers 0.1.0",
  "vetis-tokio",
  "ws-framer",
 ]

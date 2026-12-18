@@ -42,16 +42,7 @@ impl<T, P> WebSocket<T, P>
 where
     P: SubProtocol,
 {
-    /// new method
-    ///
-    /// # Arguments
-    ///
-    /// * `inner` - A inner stream.
-    ///
-    /// # Returns
-    ///
-    /// A WebSocket struct.
-    ///
+    /// Creates a new websocket instance
     pub fn new(inner: T, proto: P) -> Self {
         Self { inner, proto }
     }

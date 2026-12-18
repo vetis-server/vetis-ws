@@ -9,7 +9,7 @@ readme = "README.md"
 license = "MIT OR Apache-2.0"
 keywords = ["http", "hooks", "websockets", "vetis"]
 publish = true
-rust-version = "1.86.0"
+rust-version = "1.90.0"
 
 [package.metadata.cargo-machete]
 ignored = ["cel", "hyper-body-utils"]
@@ -21,12 +21,12 @@ runtime-tokio = ["dep:tokio"]
 [dependencies]
 base64 = "0.23.1"
 cel = "0.16.0"
-http = "1.5.0"
+http = "1.6.0"
 hyper = { version = "1.10.1", default-features = false, features = [
   "http1",
   "server",
 ] }
-hyper-body-utils = { version = "0.1.18", default-features = false }
+hyper-body-utils = { version = "0.1.22", default-features = false }
 hyper-util = { version = "0.1.22", default-features = false, features = [
   "server",
   "http1",
@@ -36,19 +36,19 @@ pin-project-lite = "0.2.19"
 serde = "1.0.228"
 tokio = { version = "1.53.1", optional = true }
 typetag = "0.2.22"
-vetis = { path = "../vetis/vetis" }
+vetis = { version = "0.1.7" }
 ws-framer = "0.4.0"
 
 [dev-dependencies]
-caramelo = "0.1.6"
-deboa = { version = "0.1.8" }
-deboa-tokio = { version = "0.2.0", default-features = false, features = [
+caramelo = "0.1.7"
+deboa = { version = "0.1.9" }
+deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
   "http2",
   "rust-tls",
   "default-rustls-provider",
   "default-rustls-verifier",
 ] }
-deboa-ws = { version = "0.2.0" }
+deboa-ws = { version = "0.2.1" }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
 vetis-matchers = { path = "../vetis-matchers" }

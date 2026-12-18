@@ -36,10 +36,6 @@ where
     F: WebSocketClientFactory,
 {
     /// Allow set a matcher
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn matcher<M>(mut self, matcher: M) -> Self
     where
         M: MatcherConfig + Send + Sync + 'static,
@@ -49,38 +45,18 @@ where
     }
 
     /// Allow set factory function
-    ///
-    /// # Arguments
-    ///
-    /// * `factory` - The factory function
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder
     pub fn factory(mut self, factory: F) -> Self {
         self.factory = factory;
         self
     }
 
     /// Allow set sub proto
-    ///
-    /// # Arguments
-    ///
-    /// * `proto` - The subproto provider
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder
     pub fn sub_proto(mut self, proto: P) -> Self {
         self.sub_proto = proto;
         self
     }
 
     /// Build the handler path
-    ///
-    /// # Returns
-    ///
-    /// * `Result<HandlerHook, VetisError>` - The handler path or error
     pub fn build(self) -> Result<HookConfig<P, F>, VetisError> {
         Ok(HookConfig {
             matcher: self.matcher,
@@ -109,16 +85,18 @@ where
         HookConfig {
             matcher: self.matcher.clone(),
             factory: self.factory.clone(),
-            sub_proto: self
-                .sub_proto
-                .clone(),
+            sub_proto: self.sub_proto.clone(),
         }
     }
 }
 
 impl<P, F> Default for HookConfig<P, F> {
     fn default() -> Self {
-        HookConfig { matcher: None, factory: None, sub_proto: None }
+        HookConfig {
+            matcher: None,
+            factory: None,
+            sub_proto: None,
+        }
     }
 }
 
@@ -131,9 +109,7 @@ where
         WebSocketClient<WebSocket = WebSocket<TokioIo<Upgraded>, P>> + Send + 'static,
 {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
-        self.matcher
-            .as_ref()
-            .map(|m| m.as_ref())
+        self.matcher.as_ref().map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn vetis::hook::HookConfig> {
@@ -154,69 +130,33 @@ where
     P: SubProtocol + Default,
     F: WebSocketClientFactory + Default,
 {
-    /// Allow create a new configuration for this hook.
-    ///
-    /// # Returns
-    ///
-    /// * `HookConfigBuilder` - The builder
+    /// Initialize a new config builder for this hook.
     pub fn builder() -> HookConfigBuilder<P, F> {
-        HookConfigBuilder { matcher: None, factory: F::default(), sub_proto: P::default() }
+        HookConfigBuilder {
+            matcher: None,
+            factory: F::default(),
+            sub_proto: P::default(),
+        }
     }
 
     /// Allow set factory function
-    ///
-    /// # Arguments
-    ///
-    /// * `factory` - The factory function
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder
     pub fn factory(&self) -> Option<&F> {
-        self.factory
-            .as_ref()
+        self.factory.as_ref()
     }
 
     /// Allow mutable set factory function
-    ///
-    /// # Arguments
-    ///
-    /// * `factory` - The factory function
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder
     pub fn factory_mut(&mut self) -> Option<&mut F> {
-        self.factory
-            .as_mut()
+        self.factory.as_mut()
     }
 
     /// Allow set sub proto
-    ///
-    /// # Arguments
-    ///
-    /// * `proto` - The subproto provider
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder
     pub fn sub_proto(&self) -> Option<&P> {
-        self.sub_proto
-            .as_ref()
+        self.sub_proto.as_ref()
     }
 
     /// Allow mutable set sub proto
-    ///
-    /// # Arguments
-    ///
-    /// * `proto` - The subproto provider
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder
     pub fn sub_proto_mut(&mut self) -> Option<&mut P> {
-        self.sub_proto
-            .as_mut()
+        self.sub_proto.as_mut()
     }
 }
 
@@ -236,7 +176,10 @@ where
 {
     /// Create a new websocket hook based on its configuration
     pub fn new(config: HookConfig<P, F>) -> Self {
-        Self { matcher: None, config }
+        Self {
+            matcher: None,
+            config,
+        }
     }
 }
 
@@ -260,7 +203,11 @@ where
     }
 
     fn has_matches(&self, context: &Context) -> bool {
-        if let Some(matcher) = &self.matcher { matcher.is_match(context) } else { true }
+        if let Some(matcher) = &self.matcher {
+            matcher.is_match(context)
+        } else {
+            true
+        }
     }
 
     fn phase(&self) -> HookPhase {
@@ -268,8 +215,7 @@ where
     }
 
     fn matcher_mut(&mut self) -> Option<&mut Box<dyn Matcher>> {
-        self.matcher
-            .as_mut()
+        self.matcher.as_mut()
     }
 
     fn handle<'a>(
@@ -307,11 +253,7 @@ where
                 && let Ok(websocket_key) = key_header.to_str()
                 && websocket_key.is_empty()
             {
-                let response = Some(
-                    Response::builder()
-                        .status(StatusCode::BAD_REQUEST)
-                        .empty(),
-                );
+                let response = Some(Response::builder().status(StatusCode::BAD_REQUEST).empty());
 
                 return Ok((request, response));
             }
@@ -332,14 +274,16 @@ where
                             .run(WebSocket::new(TokioIo::new(upgraded), proto))
                             .await
                     }
-                    Err(e) => {
-                        Err(VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string()))))
-                    }
+                    Err(e) => Err(VetisError::host(HostError::Runtime(RuntimeError::new(
+                        &e.to_string(),
+                    )))),
                 }
             });
 
-            let accept_key =
-                STANDARD.encode(format!("{}258EAFA5-E914-47DA-95CA-C5AB0DC85B11", websocket_key));
+            let accept_key = STANDARD.encode(format!(
+                "{}258EAFA5-E914-47DA-95CA-C5AB0DC85B11",
+                websocket_key
+            ));
 
             let upgrade_websockets = HeaderValue::from_str(UPGRADE_WEBSOCKETS).map_err(|e| {
                 VetisError::host(HostError::Runtime(RuntimeError::new(&e.to_string())))
