@@ -2390,47 +2390,9 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vetis"
-version = "0.1.7"
-dependencies = [
- "cel",
- "compact_str",
- "http",
- "http-serde-ext",
- "hyper",
- "hyper-body-utils",
- "papaya",
- "rustls-pki-types",
- "serde",
- "thiserror",
- "time",
- "tracing",
- "typetag",
-]
-
-[[package]]
-name = "vetis"
-version = "0.1.7"
+version = "0.1.8-dev.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5ac865aa51c82ccf8be8e2688b87b410705c318e6bfc2e478afb5691818dfa22"
-dependencies = [
- "cel",
- "compact_str",
- "http",
- "http-serde-ext",
- "hyper",
- "hyper-body-utils",
- "papaya",
- "serde",
- "thiserror",
- "time",
- "tracing",
- "typetag",
-]
-
-[[package]]
-name = "vetis"
-version = "0.1.7"
-source = "git+https://github.com/vetis-server/vetis?branch=api_fixes#11e41b89e1df6d3ce3632bbd6557c4117f851b70"
+checksum = "c5dc59a3205e0842293db616461afb31881cc4ebb6140063b8e7a658ce7fb752"
 dependencies = [
  "cel",
  "compact_str",
@@ -2449,7 +2411,9 @@ dependencies = [
 
 [[package]]
 name = "vetis-matchers"
-version = "0.1.0"
+version = "0.1.1-dev.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e558a6fa4d0b88784670edf954cd650d056a8f0b369f2406221b74dab98040dc"
 dependencies = [
  "cel",
  "compact_str",
@@ -2459,28 +2423,14 @@ dependencies = [
  "serde",
  "simplematch",
  "typetag",
- "vetis 0.1.7",
-]
-
-[[package]]
-name = "vetis-matchers"
-version = "0.1.0"
-source = "git+https://github.com/vetis-server/vetis-matchers#cb128940681569c390ef2f21fbfbcdc96bdcdd42"
-dependencies = [
- "cel",
- "compact_str",
- "http",
- "moka",
- "regex",
- "serde",
- "simplematch",
- "typetag",
- "vetis 0.1.7 (registry+https://github.com/rust-lang/crates.io-index)",
+ "vetis",
 ]
 
 [[package]]
 name = "vetis-tokio"
-version = "0.1.2"
+version = "0.1.2-dev.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d2d53c6e92db121145a01294f40d311926909cf0c36e41bc3f4e3e21fb01a67f"
 dependencies = [
  "bytes",
  "cel",
@@ -2502,8 +2452,8 @@ dependencies = [
  "tracing",
  "typetag",
  "urlencoding",
- "vetis 0.1.7 (git+https://github.com/vetis-server/vetis?branch=api_fixes)",
- "vetis-matchers 0.1.0 (git+https://github.com/vetis-server/vetis-matchers)",
+ "vetis",
+ "vetis-matchers",
 ]
 
 [[package]]
@@ -2525,8 +2475,8 @@ dependencies = [
  "serde_yaml_ng",
  "tokio",
  "typetag",
- "vetis 0.1.7",
- "vetis-matchers 0.1.0",
+ "vetis",
+ "vetis-matchers",
  "vetis-tokio",
  "ws-framer",
 ]

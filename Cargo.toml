@@ -36,7 +36,7 @@ pin-project-lite = "0.2.19"
 serde = "1.0.228"
 tokio = { version = "1.53.1", optional = true }
 typetag = "0.2.22"
-vetis = { path = "../vetis/vetis" }
+vetis = { version = "0.1.8-dev.1" }
 ws-framer = "0.4.0"
 
 [dev-dependencies]
@@ -51,8 +51,8 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
 deboa-ws = { version = "0.2.1" }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
-vetis-matchers = { path = "../vetis-matchers" }
-vetis-tokio = { path = "../vetis-tokio", features = ["rust-tls"] }
+vetis-matchers = { version = "0.1.1-dev.1" }
+vetis-tokio = { version = "0.1.2-dev.1", features = ["rust-tls"] }
 
 # [patch.crates-io]
 # vetis = { path = "../vetis/vetis" }
