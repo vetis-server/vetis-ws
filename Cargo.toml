@@ -33,7 +33,7 @@ hyper-util = { version = "0.1.22", default-features = false, features = [
   "tokio",
 ] }
 pin-project-lite = "0.2.19"
-serde = "1.0.228"
+serde = "1.0.230"
 tokio = { version = "1.53.1", optional = true }
 typetag = "0.2.22"
 vetis = { version = "0.1.8-dev.1" }
@@ -50,7 +50,7 @@ deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
 ] }
 deboa-ws = { version = "0.2.1" }
 serde_yaml_ng = "0.10.0"
-tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
+tokio = { version = "1.55.0", default-features = false, features = ["macros"] }
 vetis-matchers = { version = "0.1.1-dev.1" }
 vetis-tokio = { version = "0.1.2-dev.1", features = ["rust-tls"] }
 
